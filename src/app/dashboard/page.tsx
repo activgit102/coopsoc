@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LatestUpdates } from "@/components/latest-updates";
+import { MemberCardButton } from "@/components/member-card";
 import { StatusBadge } from "@/components/status-badge";
 import { connectDB } from "@/lib/db";
 import { fileUrl } from "@/lib/files";
 import { DATE_LOCALE } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
 import { Application } from "@/lib/models";
+import { qrDataUrl } from "@/lib/qr";
 import { requireUser } from "@/lib/session";
 import { formatRupees } from "@/lib/settings";
 import { SOCIETY, type Status } from "@/lib/society";
@@ -83,9 +85,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </p>
             )}
             {status === "approved" && app.membershipNo && (
-              <p className="mt-2 inline-block rounded-lg bg-leaf-soft px-3 py-1 font-semibold text-leaf">
-                {t("dash.memberNo")}: {app.membershipNo}
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <p className="inline-block rounded-lg bg-leaf-soft px-3 py-1 font-semibold text-leaf">
+                  {t("dash.memberNo")}: {app.membershipNo}
+                </p>
+                <MemberCardButton
+                  label={t("card.myCard")}
+                  className="btn btn-primary btn-sm"
+                  data={{ name: app.name, membershipNo: app.membershipNo, photoUrl: fileUrl(String(app._id), "photo", app.files?.photo), qr: await qrDataUrl(app.qrToken) }}
+                />
+              </div>
             )}
           </div>
         </div>
