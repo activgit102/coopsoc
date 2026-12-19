@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "db": "node scripts/dev-db.mjs",
+    "qr:backfill": "node --env-file=.env.local scripts/backfill-qr-tokens.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

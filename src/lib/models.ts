@@ -89,6 +89,10 @@ const applicationSchema = new Schema(
     aadhaarVerified: { type: Boolean, default: false },
     officeNote: { type: String, trim: true },
     membershipNo: { type: String, trim: true },
+    // Membership card QR: an opaque random token (no personal data). Given once on approval and
+    // kept for life; the event portal looks members up by it. Reissue = new token, old one stops working.
+    qrToken: { type: String, unique: true, sparse: true },
+    qrIssuedAt: Date,
     reviewedBy: { type: Schema.Types.ObjectId, ref: "User" },
     reviewedAt: Date,
     submittedAt: Date,

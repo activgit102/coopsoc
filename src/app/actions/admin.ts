@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { isValidObjectId } from "mongoose";
 import { connectDB } from "@/lib/db";
@@ -39,6 +40,10 @@ export async function reviewApplication(id: string, _: ReviewState, fd: FormData
   }
 
   if (hasPayment) app.set("payment.verified", paymentVerified);
+  // First approval gives the member their card QR token; it is never changed by later reviews.
+  if (status === "approved" && !app.qrToken) {
+    app.set({ qrToken: randomBytes(16).toString("base64url"), qrIssuedAt: new Date() });
+  }
   app.set({
     status,
     aadhaarVerified,
