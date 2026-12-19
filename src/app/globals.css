@@ -37,7 +37,8 @@ html {
 }
 
 /* Page behind an open side menu shouldn't scroll */
-html:has(dialog.drawer[open]) {
+html:has(dialog.drawer[open]),
+html:has(dialog.card-dialog[open]) {
   overflow: hidden;
 }
 
@@ -302,6 +303,32 @@ h3 {
   }
 
   /* Side menu (components/nav-drawer.tsx): a <dialog> pinned to the right edge */
+  /* Membership card popup (centred, scrolls on small phones) */
+  .card-dialog {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 1.25rem;
+    width: min(34rem, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: 0 24px 60px -20px rgb(14 49 76 / 0.45);
+  }
+  .card-dialog::backdrop {
+    background: rgb(14 49 76 / 0.45);
+  }
+  .card-dialog[open] {
+    animation: card-in 160ms ease-out;
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+
   .drawer {
     position: fixed;
     inset: 0 0 0 auto;

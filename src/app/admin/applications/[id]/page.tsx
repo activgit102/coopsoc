@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
+import { MemberCardButton } from "@/components/member-card";
 import { ReviewForm } from "@/components/review-form";
 import { StatusBadge } from "@/components/status-badge";
 import { connectDB } from "@/lib/db";
@@ -11,6 +12,7 @@ import { fileUrl } from "@/lib/files";
 import { DATE_LOCALE } from "@/lib/i18n";
 import { getT } from "@/lib/i18n-server";
 import { Application, User } from "@/lib/models";
+import { qrDataUrl } from "@/lib/qr";
 import { requireAdmin } from "@/lib/session";
 import type { Status } from "@/lib/society";
 import { formatRupees } from "@/lib/settings";
@@ -65,6 +67,7 @@ export default async function AdminApplicationPage({ params }: { params: Promise
   const fmt = (d?: Date | null) =>
     d ? new Date(d).toLocaleString(DATE_LOCALE[lang], { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "—";
   const status = app.status as Status;
+  const qr = status === "approved" && app.membershipNo ? await qrDataUrl(app.qrToken) : undefined;
 
   return (
     <div className="container-x py-6 sm:py-10">
@@ -81,6 +84,12 @@ export default async function AdminApplicationPage({ params }: { params: Promise
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <StatusBadge status={status} label={t(`status.${status}`)} />
+          {status === "approved" && app.membershipNo && (
+            <MemberCardButton
+              label={t("card.button")}
+              data={{ name: app.name, membershipNo: app.membershipNo, photoUrl: fileUrl(id, "photo", f?.photo), qr, phone: app.phone ?? undefined }}
+            />
+          )}
           <Link href={`/application/${id}`} className="btn btn-ghost btn-sm">
             {t("admin.formPrint")}
           </Link>
